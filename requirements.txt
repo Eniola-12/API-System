@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+pyjwt
+passlib[bcrypt]
+asyncpg
+alembic
+redis
+aioredis
+pydantic[email]
+python-dotenv
+httpx
+pytest
+pytest-asyncio
+locust
+python-multipart
+python-dotenv
