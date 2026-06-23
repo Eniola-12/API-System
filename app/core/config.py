@@ -1,6 +1,6 @@
 import os
 
-import aioredis
+import redis.asyncio as redis
 from dotenv import load_dotenv
 from fastapi import Request
 
@@ -17,8 +17,25 @@ REDIS_PASSWORD = os.getenv("REDIS_PASSWORD")
 REDIS_PORT = os.getenv("REDIS_PORT")
 REDIS_USER = os.getenv("REDIS_USER")
 
-connection_uri = f"postgresql+asyncpg://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
-redis_url=f"redis://{REDIS_USER}:{REDIS_PASSWORD}@{REDIS_HOST}:{REDIS_PORT}/0"
+redis_url = f"redis://{REDIS_USER}:{REDIS_PASSWORD}@{REDIS_HOST}:{REDIS_PORT}/0"
+
+
+def get_connection_uri() -> str:
+    db_settings = {
+        "DB_HOST": DB_HOST,
+        "DB_USER": DB_USER,
+        "DB_PASSWORD": DB_PASSWORD,
+        "DB_NAME": DB_NAME,
+        "DB_PORT": DB_PORT,
+    }
+    missing = [name for name, value in db_settings.items() if not value]
+    if missing:
+        raise RuntimeError(
+            "Missing required database environment variables: "
+            + ", ".join(missing)
+        )
+
+    return f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 
 
 async def get_db(request: Request):
@@ -26,34 +43,12 @@ async def get_db(request: Request):
         yield conn
 
 
-# async def get_redis():
-#     redis_client = aioredis.from_url(
-#         redis_url,
-#         decode_responses=True,
-#         encoding="utf-8",
-#     )
-#
-#     return redis_client
-
-"""Basic connection example.
-"""
-
-import redis
-
-r = redis.Redis(
-    host='redis-13616.crce218.eu-central-1-1.ec2.cloud.redislabs.com',
-    port=13616,
-    decode_responses=True,
-    username="default",
-    password="FDocBFxaFyyMTNsXQfgLS7dzqFka3WnI",
-)
-
-success = r.set('foo', 'bar')
-# True
-
-result = r.get('foo')
-print(result)
-# >>> bar
+async def get_redis():
+    return redis.from_url(
+        redis_url,
+        decode_responses=True,
+        encoding="utf-8",
+    )
 
 
 

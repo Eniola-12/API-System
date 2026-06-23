@@ -2,21 +2,16 @@ from fastapi import FastAPI
 from contextlib import asynccontextmanager
 import asyncpg
 
-# from app.core.config import get_redis
-from app.core.config import connection_uri
+from app.core.config import get_connection_uri
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.db = asyncpg.create_pool(
-        connection_uri,
+    app.state.db = await asyncpg.create_pool(
+        get_connection_uri(),
         min_size=5,
         max_size=20,
     )
-    # redis_client = await get_redis()
-    # redis_client.ping()
-    print("✅ Redis connected")
-
     yield
     await app.state.db.close()
 
@@ -28,7 +23,7 @@ app = FastAPI(
     lifespan=lifespan,
     # In production, disable docs endpoints for security
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
 )
 
 
