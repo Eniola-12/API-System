@@ -21,6 +21,7 @@ EXCLUDED_PATHS = [
     "/docs",
     "/redoc",
     "/openapi.json",
+    "/dashboard",
 ]
 
 

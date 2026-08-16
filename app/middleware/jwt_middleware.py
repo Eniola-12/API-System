@@ -27,6 +27,7 @@ PUBLIC_ROUTES = [
     "/docs",
     "/redoc",
     "/openapi.json",
+    "/dashboard",
 ]
 
 

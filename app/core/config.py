@@ -80,3 +80,9 @@ REFRESH_SECRET = os.getenv("REFRESH_SECRET")
 ACCESS_TOKEN_EXPIRE = int(os.getenv("ACCESS_TOKEN_EXPIRE", 900))
 REFRESH_TOKEN_EXPIRE = int(os.getenv("REFRESH_TOKEN_EXPIRE", 604800))
 
+# Brute-force lockout duration (Section 3.9.5 of the project report).
+# Defaults to the real 15-minute production value. Override to something
+# short (e.g. 30) in the .env used for live demos so the lockout
+# countdown shown on the dashboard actually finishes on stage.
+LOCKOUT_SECONDS = int(os.getenv("LOCKOUT_SECONDS", 900))
+

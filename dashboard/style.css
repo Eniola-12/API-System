@@ -1,0 +1,269 @@
+:root {
+  --bg: #0f1117;
+  --card: #1a1d27;
+  --border: #2a2e3b;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+  --accent: #22c55e;
+  --danger: #ef4444;
+  --warn: #f59e0b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+.hidden { display: none !important; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 24px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.topbar-gauge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 320px;
+}
+
+.topbar-gauge span {
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+h3 { font-size: 0.95rem; color: var(--muted); }
+h4 { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: -6px;
+}
+
+.hint code {
+  background: #000;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.auth-forms {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.auth-form {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+input, button {
+  font: inherit;
+}
+
+input {
+  background: #0f1117;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+button {
+  background: var(--accent);
+  color: #08210f;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.form-status {
+  font-size: 0.8rem;
+  color: var(--warn);
+  min-height: 1.1em;
+}
+
+.claims-table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+}
+
+.claims-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.claims-table td:first-child {
+  color: var(--muted);
+  width: 140px;
+}
+
+.mono {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.last-request-panel {
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.gauge-track {
+  height: 8px;
+  background: #000;
+  border-radius: 4px;
+  overflow: hidden;
+  flex: 1;
+}
+
+.gauge-track-big {
+  height: 22px;
+  margin: 10px 0;
+}
+
+.gauge-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.gauge-fill.danger {
+  background: var(--danger);
+}
+
+.gauge-text-big {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timeline li {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border-left: 4px solid var(--warn);
+  background: #000;
+  font-size: 0.85rem;
+}
+
+.timeline li.blocked {
+  border-left-color: var(--danger);
+}
+
+.countdown {
+  margin-top: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.tally {
+  display: flex;
+  gap: 40px;
+  margin: 16px 0 10px;
+}
+
+.tally-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tally-number {
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+
+.tally-number.accepted { color: var(--accent); }
+.tally-number.blocked { color: var(--danger); }
+
+.tally-col label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bar-track {
+  height: 14px;
+  background: #000;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  transition: width 0.25s ease;
+}
+
+.bar-fill.accepted { background: var(--accent); }
+.bar-fill.blocked { background: var(--danger); }

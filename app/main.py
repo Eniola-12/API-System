@@ -2,6 +2,7 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.security import HTTPBearer
 from fastapi.openapi.utils import get_openapi
+from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 import asyncpg
 from app.core.config import DB_URL
@@ -137,10 +138,18 @@ app.openapi = custom_openapi
 app.add_middleware(AdaptiveRateLimiter)          # sliding window (production default)
 #app.add_middleware(FixedWindowRateLimiter)     # fixed window (comparison only)
 
+
+
 app.add_middleware(JWTMiddleware)
 
 app.include_router(auth.router)
 app.include_router(users.router)
+
+# Demo dashboard for the project defense — plain HTML/CSS/JS, no build
+# step. Mounted here (rather than a separate static server) so it's
+# same-origin with the API: no CORS setup, one process to start.
+app.mount("/dashboard", StaticFiles(directory="dashboard", html=True), name="dashboard")
+
 
 @app.get("/health")
 async def health_check():

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Secure REST API — Live Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">Secure REST API — Live Demo Dashboard</div>
+    <div class="topbar-gauge">
+      <span id="gauge-label">Not logged in</span>
+      <div class="gauge-track"><div id="gauge-fill" class="gauge-fill"></div></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="section-auth" class="card">
+      <h2>1 · Login / Register</h2>
+      <div class="auth-forms">
+        <form id="form-register" class="auth-form">
+          <h3>Register</h3>
+          <input name="username" placeholder="username" required minlength="3" />
+          <input name="email" type="email" placeholder="email" required />
+          <input name="password" type="password" placeholder="password (min 8 chars)" required minlength="8" />
+          <button type="submit">Register</button>
+          <div class="form-status" id="register-status"></div>
+        </form>
+        <form id="form-login" class="auth-form">
+          <h3>Login</h3>
+          <input name="email" type="email" placeholder="email" required />
+          <input name="password" type="password" placeholder="password" required />
+          <button type="submit">Login</button>
+          <div class="form-status" id="login-status"></div>
+        </form>
+      </div>
+
+      <div id="jwt-panel" class="hidden">
+        <h3>Issued JWT (access token, decoded)</h3>
+        <table class="claims-table">
+          <tr><td>sub (user id)</td><td id="claim-sub"></td></tr>
+          <tr><td>email</td><td id="claim-email"></td></tr>
+          <tr><td>role</td><td id="claim-role"></td></tr>
+          <tr><td>jti</td><td id="claim-jti"></td></tr>
+          <tr><td>expires</td><td id="claim-exp"></td></tr>
+        </table>
+        <button id="btn-logout">Logout</button>
+      </div>
+
+      <div class="last-request-panel">
+        <h4>Last request sent</h4>
+        <div id="last-request" class="mono">—</div>
+      </div>
+    </section>
+
+    <section id="section-gauge" class="card">
+      <h2>2 · Live Rate-Limit Status</h2>
+      <p class="hint">Your own quota — 100 requests per 60s sliding window. Stays live in the header above too, so you can watch it during Sections 3 and 4.</p>
+      <div class="gauge-track gauge-track-big"><div id="gauge-fill-big" class="gauge-fill"></div></div>
+      <div id="gauge-text-big" class="gauge-text-big">Log in above to see your live quota.</div>
+    </section>
+
+    <section id="section-bruteforce" class="card">
+      <h2>3 · Brute-Force Lockout Demo</h2>
+      <p class="hint">Fires 5 wrong-password attempts at a fixed demo account (loadtest002@example.com) — not your own login above. Run <code>reset_demo_state.py</code> before each rehearsal.</p>
+      <button id="btn-bruteforce">Run 5 wrong-password attempts</button>
+      <ol id="bruteforce-timeline" class="timeline"></ol>
+      <div id="bruteforce-countdown" class="countdown hidden"></div>
+    </section>
+
+    <section id="section-dos" class="card">
+      <h2>4 · DoS / Adaptive Rate Limiter Demo</h2>
+      <p class="hint">Floods requests using a separate simulated-attacker identity (loadtest001@example.com). Watch the gauge above stay flat while this tally climbs.</p>
+      <button id="btn-dos">Run flood burst</button>
+      <div class="tally">
+        <div class="tally-col">
+          <span id="tally-accepted" class="tally-number accepted">0</span>
+          <label>accepted</label>
+        </div>
+        <div class="tally-col">
+          <span id="tally-blocked" class="tally-number blocked">0</span>
+          <label>blocked (429)</label>
+        </div>
+      </div>
+      <div class="bars">
+        <div class="bar-track"><div id="bar-accepted" class="bar-fill accepted"></div></div>
+        <div class="bar-track"><div id="bar-blocked" class="bar-fill blocked"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="state.js"></script>
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+  <script src="rateLimitGauge.js"></script>
+  <script src="bruteForce.js"></script>
+  <script src="dosDemo.js"></script>
+</body>
+</html>

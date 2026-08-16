@@ -2,7 +2,7 @@ import hashlib
 from datetime import datetime, timezone
 from fastapi import APIRouter, Request, HTTPException, status, Depends
 from starlette.concurrency import run_in_threadpool
-from app.core.config import REFRESH_TOKEN_EXPIRE, ACCESS_TOKEN_EXPIRE
+from app.core.config import REFRESH_TOKEN_EXPIRE, ACCESS_TOKEN_EXPIRE, LOCKOUT_SECONDS
 from app.core.security import (
     hash_password,
     verify_password,
@@ -221,11 +221,15 @@ async def login(
     lockout_key = f"lockout:{email_hash}"
 
     # Check if this email is currently locked out
-    is_locked = await redis_client.exists(lockout_key)
-    if is_locked:
+    lockout_ttl = await redis_client.ttl(lockout_key)
+    if lockout_ttl and lockout_ttl > 0:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Account temporarily locked due to too many failed attempts. Try again in 15 minutes."
+            detail={
+                "detail": f"Account temporarily locked due to too many failed attempts. "
+                          f"Try again in {lockout_ttl} seconds.",
+                "retry_after_seconds": lockout_ttl,
+            }
         )
 
     # ── STEP 3: Verify password ──────────────────────────────
@@ -250,19 +254,22 @@ async def login(
         fail_count = await redis_client.incr(failed_key)
 
         if fail_count == 1:
-            # First failure — set a 15-minute window.
-            # After 15 minutes, the counter resets automatically.
-            await redis_client.expire(failed_key, 900)
+            # First failure — set the lockout window.
+            # After LOCKOUT_SECONDS, the counter resets automatically.
+            await redis_client.expire(failed_key, LOCKOUT_SECONDS)
 
         if fail_count >= 5:
-            # 5 failures within 15 minutes → lock the account
-            # Store lockout with 15-minute TTL
-            await redis_client.setex(lockout_key, 900, "1")
+            # 5 failures within the window → lock the account
+            await redis_client.setex(lockout_key, LOCKOUT_SECONDS, "1")
             # Clean up the counter since we've now locked the account
             await redis_client.delete(failed_key)
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail="Account locked after 5 failed attempts. Try again in 15 minutes."
+                detail={
+                    "detail": f"Account locked after 5 failed attempts. "
+                              f"Try again in {LOCKOUT_SECONDS} seconds.",
+                    "retry_after_seconds": LOCKOUT_SECONDS,
+                }
             )
 
         raise HTTPException(
