@@ -154,13 +154,13 @@ async def create_tables(db_pool):
         # This prevents a half-initialized database state.
         async with conn.transaction():
             await conn.execute(CREATE_USERS_TABLE)
-            print("✅ Table 'users' ready")
+            print("Table 'users' ready")
 
             await conn.execute(CREATE_TOKEN_BLACKLIST_TABLE)
-            print("✅ Table 'token_blacklist' ready")
+            print("Table 'token_blacklist' ready")
 
             await conn.execute(CREATE_REQUEST_LOGS_TABLE)
-            print("✅ Table 'request_logs' ready")
+            print("Table 'request_logs' ready")
 
             await conn.execute(CREATE_RATE_LIMIT_VIOLATIONS_TABLE)
-            print("✅ Table 'rate_limit_violations' ready")
+            print("Table 'rate_limit_violations' ready")

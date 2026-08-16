@@ -261,4 +261,4 @@ class AdaptiveRateLimiter(BaseHTTPMiddleware):
             # we still want to serve the user's response.
             # We silently ignore logging errors — in production
             # you'd send these to an error monitoring service.
-            print(f"⚠️ Request logging failed: {e}")
+            print(f"WARNING: Request logging failed: {e}")

@@ -206,4 +206,4 @@ class FixedWindowRateLimiter(BaseHTTPMiddleware):
                     response_time_ms
                 )
         except Exception as e:
-            print(f"⚠️ Request logging failed: {e}")
+            print(f"WARNING: Request logging failed: {e}")
