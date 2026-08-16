@@ -9,6 +9,7 @@ from app.core.redis_client import redis_client
 from app.core.database import create_tables
 from app.middleware.jwt_middleware import JWTMiddleware
 from app.middleware.rate_limiter import AdaptiveRateLimiter
+from app.middleware.fixed_window_rate_limiter import FixedWindowRateLimiter
 from app.routers import auth, users
 
 
@@ -129,7 +130,12 @@ app.openapi = custom_openapi
 # WHY add_middleware() instead of @app.middleware("http")?
 # add_middleware() is the clean, class-based approach recommended
 # for complex middleware like ours that needs its own state and methods.
-app.add_middleware(AdaptiveRateLimiter)
+# RATE LIMITER TOGGLE — for the fixed-window vs sliding-window
+# comparison (Scenario 3 rerun). Exactly one of the next two lines
+# should be active at a time; comment/uncomment to switch, restart
+# uvicorn, then rerun DoSAttacker + LegitimateUserDuringDoS.
+app.add_middleware(AdaptiveRateLimiter)          # sliding window (production default)
+#app.add_middleware(FixedWindowRateLimiter)     # fixed window (comparison only)
 
 app.add_middleware(JWTMiddleware)
 
