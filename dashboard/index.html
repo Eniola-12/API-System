@@ -15,6 +15,10 @@
     </div>
   </header>
 
+  <div class="reset-banner">
+    Before each demo attempt: run <code>python reset_demo_state.py</code> in a terminal to reset the rate-limit and lockout state for the demo accounts (loadtest001 / loadtest002). Re-running Section 3 or 4 without resetting first will show misleading results, not a broken limiter.
+  </div>
+
   <main>
     <section id="section-auth" class="card">
       <h2>1 · Login / Register</h2>
@@ -63,7 +67,8 @@
 
     <section id="section-bruteforce" class="card">
       <h2>3 · Brute-Force Lockout Demo</h2>
-      <p class="hint">Fires 5 wrong-password attempts at a fixed demo account (loadtest002@example.com) — not your own login above. Run <code>reset_demo_state.py</code> before each rehearsal.</p>
+      <p class="hint">Fires 5 wrong-password attempts at a fixed demo account (loadtest002@example.com) — not your own login above.</p>
+      <p class="reset-note"> Run <code>reset_demo_state.py</code> before each attempt. Skipping it on a repeat run shows an immediate 429 instead of the real 401×4 → 429 progression.</p>
       <button id="btn-bruteforce">Run 5 wrong-password attempts</button>
       <ol id="bruteforce-timeline" class="timeline"></ol>
       <div id="bruteforce-countdown" class="countdown hidden"></div>
@@ -72,6 +77,8 @@
     <section id="section-dos" class="card">
       <h2>4 · DoS / Adaptive Rate Limiter Demo</h2>
       <p class="hint">Floods requests using a separate simulated-attacker identity (loadtest001@example.com). Watch the gauge above stay flat while this tally climbs.</p>
+      <p class="reset-note">
+        Run <code>reset_demo_state.py</code> before each attempt. Clicking twice in the same 60s window without resetting reuses the already-exhausted quota and shows 0 accepted / 150 blocked instead of the real ~100/50 split.</p>
       <button id="btn-dos">Run flood burst</button>
       <div class="tally">
         <div class="tally-col">

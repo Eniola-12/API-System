@@ -22,10 +22,10 @@ function startCountdown(seconds) {
   let remaining = seconds;
   const tick = () => {
     if (remaining <= 0) {
-      countdownEl.textContent = "🔓 Lockout expired — account usable again.";
+      countdownEl.textContent = "Lockout expired — account usable again.";
       return;
     }
-    countdownEl.textContent = `🔒 Account locked. Unlocks in ${remaining}s`;
+    countdownEl.textContent = `Account locked. Unlocks in ${remaining}s`;
     remaining -= 1;
     setTimeout(tick, 1000);
   };
