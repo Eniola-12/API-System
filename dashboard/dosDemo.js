@@ -4,7 +4,6 @@ const BATCHES = 15;
 const BATCH_SIZE = 10;
 const BATCH_DELAY_MS = 150;
 
-let attackerToken = null;
 let accepted = 0;
 let blocked = 0;
 
@@ -18,8 +17,11 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// Logs in fresh on every click rather than caching the token across
+// clicks: a cached token silently goes stale after ACCESS_TOKEN_EXPIRE
+// (900s default), and every request would then come back 401 instead
+// of 200/429 - which the tally below would otherwise miscount.
 async function getAttackerToken() {
-  if (attackerToken) return attackerToken;
   const res = await apiFetch("/auth/login", {
     method: "POST",
     body: { email: ATTACKER_EMAIL, password: ATTACKER_PASSWORD },
@@ -27,8 +29,7 @@ async function getAttackerToken() {
     track: false,
   });
   const body = await res.json();
-  attackerToken = body.access_token;
-  return attackerToken;
+  return body.access_token;
 }
 
 function renderTally() {
@@ -52,8 +53,13 @@ dosBtn.addEventListener("click", async () => {
     for (let i = 0; i < BATCH_SIZE; i++) {
       batch.push(
         apiFetch("/users/me/status", { method: "GET", token, track: false }).then((res) => {
-          if (res.status === 429) blocked += 1;
-          else accepted += 1;
+          // Only a genuine 2xx counts as accepted, and only 429 counts as
+          // blocked - anything else (e.g. a 401 from an unexpectedly
+          // invalid/expired token) is neither, and logged rather than
+          // silently folded into "accepted".
+          if (res.ok) accepted += 1;
+          else if (res.status === 429) blocked += 1;
+          else console.error(`Unexpected status ${res.status} during flood burst`, res);
           renderTally();
         })
       );
