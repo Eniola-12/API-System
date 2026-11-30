@@ -7,3 +7,14 @@ __pycache__/
 .pytest_cache/
 .venv
 locust_users.json
+# Logs and local data
+*.log
+memurai-log.txt
+*.rdb
+
+# Local tool settings
+.claude/
+
+# Private notes
+DEFENSE_DAY_GUIDE.md
+locust_results
